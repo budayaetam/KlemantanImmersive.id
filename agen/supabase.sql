@@ -33,7 +33,7 @@ declare v int := public.agen_cek(p_kode); k jsonb := p_data->'kuat'; t jsonb := 
   or not exists(select 1 from storage.objects where bucket_id='karya' and name=p_folder::text||'/karya.glb') then raise exception 'File 3D belum terunggah. Coba kirim lagi.'; end if;
  update public.agen_slot set draf=jsonb_build_object('path',p_folder::text||'/karya.glb','nama',left(p_data->>'nama',40),'benda',left(p_data->>'benda',60),'cerita',left(p_data->>'cerita',280),
   'kuat',jsonb_build_array(left(k->>0,70),left(k->>1,70),left(k->>2,70)),
-  't',jsonb_build_object('skala',least(greatest((t->>'skala')::numeric,0.4),1.8),'rx',(t->>'rx')::numeric,'ry',(t->>'ry')::numeric,'rz',(t->>'rz')::numeric,
+  't',jsonb_build_object('terang',least(greatest(coalesce((t->>'terang')::numeric,1),0.1),2),'sorot',least(greatest(coalesce((t->>'sorot')::numeric,0.4),0),2.5),'arah',coalesce((t->>'arah')::numeric,35),'tinggi',coalesce((t->>'tinggi')::numeric,35),'lampu',left(t->>'lampu',7),'skala',least(greatest((t->>'skala')::numeric,0.4),1.8),'rx',(t->>'rx')::numeric,'ry',(t->>'ry')::numeric,'rz',(t->>'rz')::numeric,
    'efek',left(t->>'efek',12),'cahaya',left(t->>'cahaya',12),'gerak',left(t->>'gerak',12),'warna',left(t->>'warna',7),'cincin',coalesce((t->>'cincin')::boolean,false))) where slot=v; end $$;
 
 create function public.agen_admin(p_pin text, p_aksi text default 'lihat', p_slot int default null)
