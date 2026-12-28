@@ -1,0 +1,13 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="agen.css"><script src="config.js"></script><title>Layar proyektor Agen Kebudayaan</title><style>
+body{background:var(--hutan);color:#fff;height:100vh;overflow:hidden}#w{height:100vh;display:grid;grid-template-columns:1fr 24vw;gap:3vh;padding:3vh}
+#g{display:grid;grid-template:1fr 1fr/1fr 1fr;gap:2.4vh 3vh;min-height:0}#g button{all:unset;cursor:pointer;display:flex;flex-direction:column;min-height:0;min-width:0}#g img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left}#g b{font-size:2.9vh;line-height:1.25;margin-top:1vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#g span{font-size:2.1vh;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#g button:focus-visible{outline:3px solid var(--emas)}
+aside{display:flex;flex-direction:column;justify-content:space-between}aside h1{font-size:4.6vh}aside p{font-size:2.4vh}#qr{width:100%;display:block;background:#fff}
+#besar{position:fixed;inset:0;background:var(--hutan);display:flex;flex-direction:column;align-items:center;padding:3vh;cursor:pointer}#besar img{height:80vh}#besar b{font-size:5vh;margin-top:1.5vh}
+</style></head><body><div id="w"><div id="g"></div><aside><div><h1>Agen Kebudayaan</h1><p>Scan QR, izinkan kamera, lalu arahkan HP ke salah satu foto.</p></div><img id="qr" alt="QR menuju halaman scan AR"></aside></div><div id="besar" hidden><img alt=""><b></b></div>
+<script type="module">
+import {SLOT,muat,QR} from './lib/inti.js';
+const g=document.getElementById('g'),B=document.getElementById('besar');QR.toDataURL(new URL('./',location.href).href.split('?')[0],{width:900,margin:2,errorCorrectionLevel:'M'}).then(u=>document.getElementById('qr').src=u);
+const S=SLOT.map(([f,n])=>{const b=document.createElement('button'),i=new Image,t=document.createElement('b'),s=document.createElement('span');i.src='pemicu-'+f+'.jpg';i.alt='Foto pemicu '+n;t.textContent=n;b.append(i,t,s);b.onclick=()=>{B.hidden=false;B.children[0].src=i.src;B.children[1].textContent=t.textContent};g.append(b);return{t,s,n}});
+B.onclick=()=>B.hidden=true;addEventListener('keydown',e=>{if(e.key==='Escape')B.hidden=true;if(e.key==='f')document.documentElement.requestFullscreen()});
+const segar=()=>muat().then(a=>a.forEach((k,i)=>{S[i].t.textContent=k.contoh?S[i].n:S[i].n+': '+k.nama;S[i].s.textContent=k.contoh?'Menunggu karya kelompok':k.benda})).catch(()=>{});segar();setInterval(segar,10000);
+</script></body></html>

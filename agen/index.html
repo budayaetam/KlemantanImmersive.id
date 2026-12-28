@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="agen.css"><script src="config.js"></script><title>Scan kartu Agen Kebudayaan</title>
+<style>
+#ar{position:fixed;inset:0;background:#000;overflow:hidden}#ar>#kam{position:absolute;inset:0;overflow:hidden}#info{position:absolute;left:0;right:0;bottom:0;padding:18px 20px calc(20px + env(safe-area-inset-bottom));background:rgba(15,35,28,.9);color:#fff;z-index:5}#info b{font-size:21px;display:block}#info ul{margin:6px 0 0;padding-left:20px}#info p{margin:4px 0 0}
+#tutup{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:6;background:rgba(15,35,28,.9);color:#fff}
+.kartu{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;width:100%;text-align:left;background:none;border-radius:0;border-top:1px solid #d6d0c3;padding:14px 0;color:inherit}.kartu img{width:112px;height:84px;object-fit:cover;display:block}.kartu b{display:block;font-size:18px}.kartu span{font-weight:400;color:var(--abu)}
+#d{border:0;padding:0;width:min(620px,100vw);max-width:none}#d .in{padding:0 20px 20px}#d::backdrop{background:rgba(0,0,0,.6)}
+</style></head><body><header><a href="../">Klemantan<span>Immersive</span>.id</a></header><div class="uji" id="uji" hidden>Mode uji coba: karya hanya tersimpan di perangkat ini.</div>
+<main><section><h1>Scan kartunya, lihat bendanya jadi 3D</h1><p>Tekan tombol, izinkan kamera, lalu arahkan HP ke salah satu foto di layar atau di kartu cetak.</p><button id="buka">Buka kamera</button><p class="kab" id="kab" role="status" style="margin-top:12px"></p></section>
+<section><h2>Lihat tanpa kamera</h2><div id="daftar"></div></section></main>
+<div id="ar" hidden><div id="kam"></div><button id="tutup">Tutup</button><div id="info" role="status"></div></div>
+<dialog id="d"><div class="kaca" id="kaca"></div><div class="in"><div id="di"></div><button class="b" id="dt" style="margin-top:14px">Tutup</button></div></dialog>
+<script type="module">
+import {THREE,SLOT,demo,muat,model,karya,diam,lampu,lihat} from './lib/inti.js';
+const $=i=>document.getElementById(i),kab=(t,s)=>{$('kab').textContent=t;$('kab').classList.toggle('salah',!!s)};$('uji').hidden=!demo();
+const isi=(el,k,ringkas)=>{el.replaceChildren();const e=(t,x)=>{const n=document.createElement(t);n.textContent=x;el.append(n);return n};e('b',k.nama);if(k.kuat.length){const u=document.createElement('ul');k.kuat.forEach(x=>{const l=document.createElement('li');l.textContent=x;u.append(l)});el.append(u)}if(k.cerita&&!ringkas)e('p',k.cerita)};
+let K=[];const siap=muat().then(a=>{K=a;$('daftar').replaceChildren(...a.map((k,i)=>{const b=document.createElement('button');b.className='kartu';const g=new Image;g.src='pemicu-'+SLOT[i][0]+'.jpg';g.alt='';const t=document.createElement('div'),n=document.createElement('b'),s=document.createElement('span');n.textContent=k.nama;s.textContent=k.benda;t.append(n,s);b.append(g,t);b.onclick=()=>tampil(k);return b}))}).catch(e=>kab(e.message,1));
+let V;async function tampil(k){isi($('di'),k);$('d').showModal();V=lihat($('kaca'));const v=V;try{const m=await model(k.glb);if(v!==V){m.userData.bebas();return}V.isi(karya(m,{...k.t,skala:1}))}catch(e){$('di').append('Model gagal dimuat.')}}
+$('dt').onclick=()=>$('d').close();$('d').onclose=()=>{V&&V.tutup();V=null};
+let M;$('buka').onclick=async()=>{$('buka').disabled=true;kab('Menyiapkan kamera dan model 3D...');
+ try{if(!navigator.mediaDevices)throw Object.assign(Error(),{name:'NotFoundError'});await siap;const {MindARThree}=await import('./lib/ar.js');$('ar').hidden=false;$('info').textContent='Memuat...';
+ M=new MindARThree({container:$('kam'),imageTargetSrc:'pemicu.mind',maxTrack:2,uiLoading:'no',uiScanning:'no',uiError:'no',filterMinCF:.0005,filterBeta:.01,warmupTolerance:3,missTolerance:12});
+ const {renderer,scene,camera}=M;renderer.setPixelRatio(Math.min(devicePixelRatio,2));lampu(scene);const on=new Set(),P=[];const teks=()=>{const l=[...on].pop();if(l==null)$('info').textContent='Arahkan kamera ke salah satu foto.';else isi($('info'),K[l],1)};
+ K.forEach((k,i)=>{const a=M.addAnchor(i),p=new THREE.Group();p.position.set(0,0,.35);a.group.add(p);P.push(p);a.onTargetFound=()=>{on.add(i);teks();if(!p.userData.m){p.userData.m=1;model(k.glb).then(m=>{const q=karya(m,{...k.t,skala:k.t.skala*.85});p.userData.q=q;p.add(q.obj)}).catch(()=>{p.userData.m=0})}};a.onTargetLost=()=>{on.delete(i);teks()}});
+ await M.start();teks();kab('');const c=new THREE.Clock(),D=diam();window.__ar={on,P};
+ renderer.setAnimationLoop(()=>{const t=c.getElapsedTime();P.forEach(p=>p.userData.q&&p.userData.q.maju(t,D));renderer.render(scene,camera)})}
+ catch(e){console.error(e);$('ar').hidden=true;M=null;kab(e&&e.name==='NotAllowedError'?'Kamera belum diizinkan. Buka pengaturan situs di browser, izinkan kamera, lalu muat ulang halaman.':'Kamera tidak bisa dibuka. Coba buka lewat Chrome atau Safari, atau lihat 3D-nya di bawah.',1)}
+ $('buka').disabled=false};
+$('tutup').onclick=()=>location.reload();
+</script></body></html>

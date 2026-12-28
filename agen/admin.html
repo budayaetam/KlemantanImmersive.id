@@ -1,0 +1,15 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="agen.css"><script src="config.js"></script><meta name="robots" content="noindex"><title>Admin Agen Kebudayaan</title><style>.s{border-top:1px solid #d6d0c3;padding:18px 0}.s div{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}#d{border:0;padding:0;width:min(560px,100vw);max-width:none}#d button{margin:0 20px 20px}</style></head><body><header><a href="../">Klemantan<span>Immersive</span>.id</a></header><div class="uji" id="uji" hidden>Mode uji coba: karya hanya tersimpan di perangkat ini.</div>
+<main><h1>Admin</h1><form id="f"><label>PIN admin<input type="password" id="pin" autocomplete="off" required></label><button>Masuk</button></form><p class="kab" id="k" role="status" style="margin-top:12px"></p><button class="b" id="kunci" hidden></button><div id="l" style="margin-top:18px"></div></main><dialog id="d"><div class="kaca" id="kaca"></div><button class="b" id="dt">Tutup</button></dialog>
+<script type="module">
+import {SLOT,demo,admin,model,karya,lihat} from './lib/inti.js';
+const $=i=>document.getElementById(i);$('uji').hidden=!demo();let pin='',V,sibuk=0,ku=false,cap='';if(demo())$('pin').value='uji coba';
+const kab=(t,s)=>{$('k').textContent=t;$('k').classList.toggle('salah',!!s)};
+const tb=(t,f,c)=>{const b=document.createElement('button');b.textContent=t;if(c)b.className='b';b.onclick=f;return b};
+async function buka(d){$('d').showModal();V=lihat($('kaca'));const v=V;try{const m=await model(d.glb);if(v===V)V.isi(karya(m,d.t));else m.userData.bebas()}catch(e){kab('Model tidak bisa dibuka.',1)}}
+$('dt').onclick=()=>$('d').close();$('d').onclose=()=>{V&&V.tutup();V=null};
+async function jalan(a='lihat',s){if(sibuk)return;sibuk=1;try{const r=await admin(a,pin,s);kab('');$('f').hidden=true;ku=r[0].terkunci;$('kunci').hidden=demo();$('kunci').textContent=ku?'Buka lagi pengiriman':'Kunci pengiriman';const c=JSON.stringify(r.map(x=>[x.kode,x.draf&&{...x.draf,glb:0},x.tayang&&{...x.tayang,glb:0}]));if(c!==cap||a!=='lihat'){cap=c;gambar(r)}}catch(e){kab(e.message,1)}sibuk=0}
+function gambar(r){$('l').replaceChildren(...r.map((x,i)=>{const e=document.createElement('div');e.className='s';const p=(t,g)=>{const n=document.createElement(g||'p');n.textContent=t;e.append(n)};p(SLOT[i][1]+', kode '+x.kode,'h2');
+ for(const [j,d] of [['Menunggu persetujuan',x.draf],['Sedang tayang',x.tayang]])if(d){p(j+': '+d.nama+' ('+d.benda+')');p(d.kuat.join(' / '));p(d.cerita);const w=document.createElement('div');w.append(tb('Lihat 3D',()=>buka(d),1));if(d===x.draf)w.append(tb('Setujui',()=>jalan('setujui',x.slot)),tb('Tolak',()=>jalan('tolak',x.slot),1));else w.append(tb('Turunkan',()=>jalan('turunkan',x.slot),1));e.append(w)}
+ if(!x.draf&&!x.tayang)p('Belum ada karya.');return e}))}
+$('f').onsubmit=e=>{e.preventDefault();pin=$('pin').value;kab('Mengecek...');jalan()};$('kunci').onclick=()=>jalan(ku?'buka':'kunci');setInterval(()=>{if($('f').hidden)jalan()},8000);
+</script></body></html>
